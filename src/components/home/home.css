@@ -61,9 +61,6 @@
 .hm-about li { padding: 1rem 0; border-bottom: 1px solid var(--line); font-size: 1.05rem; color: color-mix(in oklab, var(--fg) 85%, var(--muted)); }
 .hm-about li strong { display: block; margin-bottom: 0.25rem; font: 600 0.85rem/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
 .hm-me .rv-why { margin-top: 0.5rem; }
-.hm-me blockquote { margin: 2.5rem 0; padding: 0.25rem 0 0.25rem 1.5rem; max-width: 46rem; border-left: 2px solid var(--accent); }
-.hm-me blockquote p { font: var(--display-weight, 600) clamp(1.4rem, 2.8vw, 2.1rem) / 1.2 var(--display); text-transform: uppercase; margin: 0 0 0.75rem; }
-.hm-me blockquote p + p { font: 500 0.8rem/1.4 var(--mono); letter-spacing: 0.08em; color: var(--muted); }
 .hm-me > div > p:first-child { color: var(--accent); }
 .hm-muted { color: var(--muted); font-size: 0.95rem; }
 .hm-timeline { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }

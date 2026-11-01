@@ -41,14 +41,14 @@ const art = (await getImage({ src: fallenAngel, width: 2400, format: 'webp' })).
 ---
 
 <Base
-  title="Antonio B. Garcia Jr. | AI Engineer"
-  description="AI engineer building RAG pipelines, multi-agent systems, and the hardware they talk to, and leading the hackathon teams that ship them."
+  title="Antonio B. Garcia Jr. | ML & Data"
+  description="BSCS Machine Learning student building ML models, data pipelines and the systems around them, and leading the hackathon teams that ship them. Open to ML and data internships."
 >
   <Home client:only="react" projects={projects} photos={photos} leadershipHtml={leadership?.rendered?.html ?? ''} art={art} resume={resume} cv={cv} />
   <noscript>
     <main style="padding: 4rem 1.5rem; max-width: 46rem; margin: 0 auto">
       <h1>Antonio B. Garcia Jr.</h1>
-      <p>AI engineer. I build RAG pipelines, multi-agent systems, and the hardware they talk to.</p>
+      <p>ML and data. I build ML models, data pipelines, and the systems around them.</p>
       <ul>{projects.map((p) => <li><a href={p.href}>{p.title}</a>{p.tagline && ` — ${p.tagline}`}</li>)}</ul>
       <p><a href="mailto:garciaantoniojrb@gmail.com">garciaantoniojrb@gmail.com</a></p>
     </main>

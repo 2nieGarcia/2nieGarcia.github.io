@@ -1,4 +1,4 @@
-// The home page: TechText name, pinned word reveal, pinned project row with the stack marquee, photo reel,
+// The home page: TechText name, pinned word reveal, pinned project row with the stack marquee, photo reel last,
 // and Ask Antonio, which searches the site's own embedding index in the browser (retrieval only, no LLM).
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { gsap } from 'gsap';
@@ -22,11 +22,12 @@ const DISPLAY = "'Chakra Petch', sans-serif";
 const GLYPHS = '01<>/\\{}[]#$%&*';
 
 // Edit freely: the stack marquee, the timeline, and the intro paragraph.
-const STACK = ['Python', 'TypeScript', 'FastAPI', 'Django', 'React', 'pgvector', 'Supabase', 'Vertex AI', 'Gemini', 'Groq', 'Google ADK', 'n8n', 'Docker', 'PostgreSQL', 'OpenCV', 'ESP8266', 'Kotlin', 'C++'];
+const STACK = ['Python', 'SQL', 'pandas', 'NumPy', 'scikit-learn', 'LightGBM', 'statsmodels', 'PostgreSQL', 'pgvector', 'FastAPI', 'Django', 'Streamlit', 'React', 'TypeScript', 'Docker', 'OpenCV', 'Gemini', 'ESP8266', 'C++'];
 
 const EXPERIENCE = [
-  { when: '', what: 'Data Science Fellow, Data Modeling track', where: 'Eskwelabs' },
-  { when: '3rd year', what: 'BSCS, Machine Learning track', where: 'National University Manila' },
+  { when: '2026', what: 'Innovation Fellow, Data Modeling track', where: 'Eskwelabs' },
+  { when: '2024 – 2028', what: 'BSCS, Machine Learning track', where: 'National University Manila' },
+  { when: '2024', what: 'Customer Service Representative & Subject Matter Expert', where: 'Sutherland Global Services' },
 ];
 
 // *starred* words take the accent (one star pair per word, punctuation stays plain).
@@ -183,9 +184,9 @@ function Pinned({ projects }: { projects: Project[] }) {
 const ALL_PLACES = [
   { label: 'About me', target: '#philosophy', say: 'Opening the longer version of me.' },
   { label: 'Projects', target: '#work', say: 'Opening the build log.' },
-  { label: 'Gallery', target: '#gallery', say: 'Opening photos from the field.' },
   { label: 'Leadership', target: '#leadership', say: 'Opening how I lead teams.' },
   { label: 'Experience', target: '#experience', say: "Opening where I've worked and studied." },
+  { label: 'Gallery', target: '#gallery', say: 'Opening photos from the field.' },
   { label: 'Contact', target: '#contact', say: 'Opening contact channels. Email is fastest.' },
 ];
 const PROMPTS = ['has he shipped RAG systems?', 'has he led a team?', 'anything with hardware?', 'tell me about Nura'];
@@ -334,8 +335,7 @@ export default function Home({ projects, photos, leadershipHtml, art, resume, cv
             <TechText text={NAME} fontSize={size} fontWeight={600} fontFamily={DISPLAY} color="#d8dee6" accentColor={ACCENT} intro="metrics" align="left" guides labels />
             <h1 className="sr-only">{NAME}</h1>
           </div>
-          <p className="hm-role"><ScrambledText scrambleColor={ACCENT} scrambleChars={GLYPHS}>AI/ML engineer · PM · solving real problems for people</ScrambledText></p>
-          {(resume || cv) && (
+          <p className="hm-role"><ScrambledText scrambleColor={ACCENT} scrambleChars={GLYPHS}>ML &amp; data · BSCS Machine Learning track · solving real problems for people</ScrambledText></p>          {(resume || cv) && (
             <p className="hm-docs">
               <a className="rv-why cursor-target" href="/resume/">Résumé &amp; CV <span aria-hidden="true">→</span></a>
             </p>
@@ -352,16 +352,6 @@ export default function Home({ projects, photos, leadershipHtml, art, resume, cv
           <Pinned projects={projects} />
         </section>
 
-        {photos.length > 0 && (
-          <section id="gallery" className="hm-section">
-            <Heading text="In the field" />
-            <p className="hm-muted">Drag the reel.</p>
-            <div className="hm-gallery">
-              <CircularGallery items={photos.map((p) => ({ image: p.src, text: p.caption }))} textColor="#d8dee6" bend={2} autoScroll={0.35} font={`600 30px ${DISPLAY}`} />
-            </div>
-          </section>
-        )}
-
         <section id="leadership" className="hm-section hm-about">
           <Heading text="Leadership" />
           <div dangerouslySetInnerHTML={{ __html: leadershipHtml }} />
@@ -377,21 +367,27 @@ export default function Home({ projects, photos, leadershipHtml, art, resume, cv
         <section id="philosophy" className="hm-section hm-about hm-me">
           <Heading text="About me" />
           <div>
-            <p>AI/ML engineer, part-time PM, full-time problem solver. The longer (and less serious) version is one click away.</p>
-            <blockquote>
-              <p>Think of yourself as dead. You have lived your life. Now take what's left and live it properly.</p>
-              <p>Marcus Aurelius, Meditations 7.56</p>
-            </blockquote>
+            <p>ML &amp; data builder, part-time PM, full-time problem solver. The longer (and less serious) version is one click away.</p>
           </div>
           <a className="rv-why cursor-target" href="/bio/">Read the longer version <span aria-hidden="true">→</span></a>
         </section>
+
+        {photos.length > 0 && (
+          <section id="gallery" className="hm-section">
+            <Heading text="In the field" />
+            <p className="hm-muted">Drag the reel.</p>
+            <div className="hm-gallery">
+              <CircularGallery items={photos.map((p) => ({ image: p.src, text: p.caption }))} textColor="#d8dee6" bend={2} autoScroll={0.35} font={`600 30px ${DISPLAY}`} />
+            </div>
+          </section>
+        )}
 
         <footer id="contact" className="hm-section hm-close">
           <div className="hm-close-stroke">
             <StrokeText text="Building things that (hopefully) work." trigger="scroll" fontSize={Math.round(Math.min(innerWidth * 0.046, 80))} fontWeight={600} fontFamily={DISPLAY} strokeColor={ACCENT} fillColor="#d8dee6" marching />
             <h2 className="sr-only">Building things that (hopefully) work.</h2>
           </div>
-          <p className="hm-muted">Studying and ready to work: open to AI/ML internships and roles I can take on while finishing my BSCS.</p>
+          <p className="hm-muted">Studying and ready to work: open to ML and data internships and roles I can take on while finishing my BSCS.</p>
           <p className="hm-contact"><a className="cursor-target" href="mailto:garciaantoniojrb@gmail.com">garciaantoniojrb@gmail.com</a><a className="cursor-target" href="https://www.linkedin.com/in/2nie/">LinkedIn</a><a className="cursor-target" href="https://github.com/2nieGarcia">GitHub</a>{(resume || cv) && <a className="cursor-target" href="/resume/">Résumé &amp; CV</a>}</p>
         </footer>
       </main>

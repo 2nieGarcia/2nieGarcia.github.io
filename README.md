@@ -17,7 +17,7 @@ In the project's repo:
    ---
    title: Nura — Filipino Healthcare Access Navigator
    tagline: One sentence, under 140 characters.
-   area: ml            # ml | hardware | web | gamedev | re | quant | math | leadership | career
+   area: ml            # ml | hardware | web | gamedev | re | quant | math | leadership | career | life
    stack: [FastAPI, React, Vertex AI, pgvector]
    note: Built in 24 hours, 4-person team   # one real highlight
    order: 1            # lower comes first
