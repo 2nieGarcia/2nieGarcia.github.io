@@ -52,7 +52,7 @@ await at(page, 3, 2);
 const film = page.locator('.panel[data-n="2"]');
 await page.waitForFunction(() => !document.querySelector('.panel[data-n="2"] video').paused);
 await film.locator('.play').click();
-assert.equal(await film.locator('.play').textContent(), 'Play');
+await page.waitForFunction(() => document.querySelector('.panel[data-n="2"] .play').textContent === 'Play');
 await page.keyboard.press('Escape');
 await at(page, 3);
 for (let step = 4; step <= 10; step++) {
