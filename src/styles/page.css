@@ -1,0 +1,40 @@
+:root {
+  --page: #a3b2c1;
+  --ink: #0d151e;
+  --red: #861a30;
+  --line: color-mix(in srgb, var(--ink) 45%, transparent);
+  --side: clamp(18px, 4.5vw, 64px);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .08 0 0 0 0 .12 0 0 0 1.6 -.75'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 0 var(--side);
+  background: var(--grain) var(--page);
+  color: var(--ink);
+  font: 450 18px/1.6 Onest, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+::selection { background: var(--ink); color: var(--page); }
+h1, h2, h3 { font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
+h1 { margin: 0; font-size: clamp(42px, 6.4vw, 104px); line-height: 1; letter-spacing: -0.035em; }
+img { max-width: 100%; height: auto; }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; min-height: 84px; font-size: 15px; font-weight: 500; }
+.top nav { display: flex; gap: clamp(18px, 2.4vw, 32px); }
+.top a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; white-space: nowrap; }
+.top :is(a:hover, [aria-current]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 7px; }
+
+@media (max-width: 480px) { .top nav a[href*='github'] { display: none; } }
+
+.prose { max-width: 42rem; }
+.prose h2, .prose h3 { margin: 2.6rem 0 0.7rem; font-size: 1.6rem; }
+.prose p { margin: 0 0 1rem; text-wrap: pretty; }
+.prose ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+.prose li { margin-bottom: 0.4rem; }
+.prose code { font: 0.9em 'JetBrains Mono', monospace; }
+.prose pre { overflow-x: auto; }

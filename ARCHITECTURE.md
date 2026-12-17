@@ -1,7 +1,7 @@
 # Portfolio Architecture
 
 Owner: Antonio B. Garcia Jr. ([@2nieGarcia](https://github.com/2nieGarcia))
-Last updated: 2026-10-23
+Last updated: 2026-12-17
 
 ## Goal
 
@@ -28,7 +28,7 @@ At build time, Astro fetches project data from the GitHub GraphQL API and render
 | `docs/screenshots/*` | No | Images shown on the project page, sorted by filename (`01-…`, `02-…`). The first one is the cover on the home page. Only image files are used (`png`, `jpg`, `jpeg`, `webp`, `gif`, `avif`). Other files in the folder are ignored. |
 | Repo website field | No | Used as the live demo link if `demo` is not set in frontmatter. |
 
-`area` is one of `ml`, `gamedev`, `re`, `quant`, `math`, `leadership`, `career`, `web`, `hardware`. `note` is one real highlight shown in the accent color (for example "Built in 24 hours, 4-person team"). Projects with `area: ml` rank first for machine-learning questions in Ask Antonio.
+`area` is one of `ml`, `gamedev`, `re`, `quant`, `math`, `leadership`, `career`, `web`, `hardware`. `note` is one real highlight shown in the accent color (for example "Built in 24 hours, 4-person team").
 
 Content that does not live in a repo (leadership, experience, interests) is written in the first person in `src/content/about/*.md`, with the same `area` field. Gallery photos live in `src/assets/gallery/`; the file name is the caption, and the section is hidden while the folder is empty.
 
@@ -68,34 +68,55 @@ query($login: String!) {
   4. stores one entry per repo in a `projects` collection.
 
   `z` is imported from `astro/zod`.
-- **Images:** screenshots stay on `raw.githubusercontent.com`. Astro optimizes them at build time through `image.domains: ['raw.githubusercontent.com']` in `astro.config.mjs` and `<Image inferSize>`. The built site serves the optimized copies, not hotlinks. If a repo has no screenshots, the site shows a generated contour cover seeded by the slug (`src/lib/cover.ts`).
+- **Images:** screenshots stay on `raw.githubusercontent.com`. Astro optimizes them at build time through `image.domains: ['raw.githubusercontent.com']` in `astro.config.mjs` and `<Image inferSize>`. The built site serves the optimized copies, not hotlinks. A repo without screenshots gets a page without a cover.
 - **Pages:**
-  - `/` (`src/components/home/Home.tsx`, one React island): TechText name, a pinned word-by-word intro reveal, a pinned sideways project row with the stack marquee, the photo reel, leadership, experience, contact, and Ask Antonio. Projects are sorted by `order`, then by `pushedAt`.
-  - `/projects/[slug]`: one page per project, with previous/next links.
-  - Both pages share `src/components/home/Chrome.tsx`: the GridScan background, the target cursor, and Lenis smooth scrolling synced with GSAP ScrollTrigger.
-- **Look:** coral accent `#ff7a66`, Chakra Petch for display, Barlow for body, Geist Mono for data. Tokens live in `src/layouts/Base.astro`.
-- **Third-party components:** `src/components/rb/` holds components copied from React Bits (MIT + Commons Clause; the license is in that folder).
+  - `/` (`src/pages/index.astro`): all text as HTML, from `src/site/facts.js`. `src/site/main.js` lays it over one canvas.
+  - `/projects/[slug]`, `/bio`, `/resume`: ordinary scrolling pages that share `src/layouts/Page.astro`.
+- **Look:** Onest and JetBrains Mono, self-hosted. The home page colors are `STEEL` in `src/site/main.js`; the other pages use `src/styles/page.css`.
 - **Local development:** `GH_TOKEN=$(gh auth token) npm run dev`. To preview repos before they have the topic: `FEATURE_REPOS="Nura=ml,JuryBee=ml"`.
 
-## Embedding index and Ask Antonio
+## Home page
 
-Ask Antonio (bottom-right, or press `/`) looks like a terminal you are breaking into. Its six section buttons jump instantly. Typed questions run a real semantic search over the site's own content in the visitor's browser and jump to the best match. There is no LLM and no server, so it can only return what the site already says.
+One gesture moves one step: me, the list of fields, two steps per field, then the contact page. On a phone the first of the two, the title, is only passed on the way, so one swipe is one field. Projects open on top of their field. `/#ml`, `/#soft`, `/#ctf` and `/#games` open a field directly.
 
-**Build time** (`src/lib/space.ts`, served as `/space.json` by `src/pages/space.json.ts`):
-1. Split every project summary and `about` doc into passages of 1–3 sentences, by heading or paragraph.
-2. Embed each passage, prefixed with its project title, with `Xenova/all-MiniLM-L6-v2` (quantized) through `@huggingface/transformers` in Node. Each project also gets an overview passage that names its area ("a machine learning and AI project I built and shipped").
-3. Emit `/space.json` (`{ model, passages: [{ id, slug, title, area, href, text, vec }] }`, vectors rounded to 4 decimals).
-4. Run the retrieval self-check (`CHECKS` in `src/lib/space.ts`): each question's top result must be one of its expected slugs, or the build fails. Questions whose slugs are not in the index are skipped.
+A field listed in `SOON` in `facts.js` keeps its page but says "Coming soon" instead of listing projects.
 
-**Ranking** (`src/lib/rank.ts`, shared by the build check and the browser): cosine similarity plus a 0.15 boost for passages whose area matches a keyword intent in the question (ML, hardware, team, …). Acronyms are spelled out first (`src/lib/expand.ts`), because MiniLM embeds "ML" and "RAG" poorly. The UI shows the raw similarity.
+| File in `src/site/` | What it does |
+|---|---|
+| `main.js` | Layout, the route through the steps, and what is drawn on each |
+| `curtain.js`, `ascii.js`, `lettering.js`, `grain.js` | The opening, the portrait in characters, my name, the sand grain |
+| `ways.js` | The list of fields: a drawer of folders, each with its own field printed on it faintly: patients, code, a hex dump, letters |
+| `show.js` | The pictures and clips of an opened project (`public/media`), loaded when the project or its neighbour is opened. With a finger, sideways changes the project and up or down changes the field (`kit.js`) |
+| `scenes.js`, `heap.js`, `three.js` | The 3D. Loaded behind the curtain, whose counter stops at 90 until they have arrived and every page has been drawn once (`prepare()` in `main.js`) |
+| `vault.js` | The capture the flag sheet of characters. The flag drawn on it is bait |
+| `../flag.ts`, `../pages/flag/[key].astro` | The real flag, written into the page source as a comment, and the hidden page it opens. The chat hashes what is typed, and the hash is the address. Any other flag gets a different prize |
+| `kit.js` | Gestures, springs, project pictures |
+| `data/` | Generated: letter outlines and the portrait photo. Do not edit by hand |
 
-**In the browser** (`src/scripts/search.ts`):
-1. Opening the panel loads `/space.json` and reports the real record count. The model (about 23 MB) loads on the first typed question, and its real progress lines stream into the log.
-2. The question is expanded, embedded with the same model, and ranked against every passage.
-3. The best match is shown as a "RECORD FOUND" block with its similarity score (marked low confidence below 0.3), then the page jumps to it.
-4. Jumps account for the pinned sections: the intro lands where the reveal is complete, and a project lands with its card in view in the sideways row (`scrollTargetFor` in `Home.tsx`).
+- Returning visitors, within one browser session, get a shorter opening.
+- With reduced motion, steps change without animation.
+- `<html class="plain">` is the default in the markup and shows the text as a normal page. The script in the head removes it. It comes back when WebGL is missing, a file fails to load, or nothing has started after 12 seconds.
+- A field shows as many projects as fit the window. The rest wait behind a "Show more" button (`deals()` in `main.js`), so the list in `facts.js` can keep growing.
+- `npm run check:home` tests all of this against the built site.
 
-**Fallbacks:** without JavaScript, `index.astro` renders a plain list of projects and contact details in `<noscript>`.
+## The chat
+
+The last step of the home page has a chat that answers questions about me. It is a small language model that runs in the visitor's browser: no server, no API key, and no question leaves the page.
+
+| File | What it does |
+|---|---|
+| `model/talk.txt` | Every answer, word for word, and the questions that lead to it |
+| `model/checks.txt` | Questions the model never sees in training |
+| `model/train.py` | Trains the model and writes `src/chat/model.json` and `src/chat/model.bin` |
+| `src/chat/model.js` | The same model in plain JavaScript: tokenizer, three transformer layers, decoding |
+| `src/chat/worker.js` | Runs it on its own thread |
+| `src/site/chat.js` | The chat itself. It starts the worker when someone first uses the input |
+
+- It starts from `paraphrase-MiniLM-L3-v2` (Apache 2.0), which already knows English. Training turns it into a model that reads the question in both directions and writes the answer one token at a time.
+- While writing, it may only choose tokens that continue one of the answers in `talk.txt`. It can pick the wrong answer, but it cannot say something that is not in the file.
+- The product of its probabilities at every fork is how sure it is. Below `floor` it says that it has no answer.
+- The topic of the last answer goes in front of the next question, so "what was your part?" works after a question about a project.
+- `npm run check:chat` scores it with the JavaScript the browser runs, and fails when `talk.txt` changed without training again.
 
 ## Update triggers
 
@@ -133,10 +154,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/cache@v6 # MiniLM weights used by the index build
-        with:
-          path: ~/.cache/huggingface
-          key: hf-minilm-l6-v2
       - uses: withastro/action@v6
         env:
           GH_TOKEN: ${{ secrets.PORTFOLIO_TOKEN || secrets.GITHUB_TOKEN }}

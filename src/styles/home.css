@@ -1,0 +1,1257 @@
+/* The home page: one canvas, and the text of every step laid over it. .plain is the same page without scripts */
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  position: relative;
+  overflow: clip; /* not hidden: that can still be scrolled, and focus on something off the screen does it */
+  -webkit-font-smoothing: antialiased;
+  touch-action: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+a {
+  color: inherit;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+ul {
+  list-style: none;
+  padding: 0;
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+canvas.gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+p,
+dd {
+  text-wrap: pretty;
+}
+header {
+  position: absolute;
+  z-index: 8;
+  inset: 0 0 auto;
+  height: 84px;
+  padding: 0 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 500;
+  pointer-events: none;
+}
+header a,
+header button {
+  pointer-events: auto;
+}
+header nav,
+header div {
+  display: flex;
+  gap: 32px;
+}
+header a,
+header button,
+.act a,
+.act button,
+.back {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+header a {
+  text-decoration: none;
+}
+header a:hover,
+header button:hover,
+header [aria-current],
+.act button,
+.back,
+.jobs button:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+}
+.act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  margin-top: 14px;
+}
+.step {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+/* drawn once behind the curtain: too faint to see, but not so faint that the browser skips it */
+.early :is(.step, canvas.heap) {
+  visibility: visible !important;
+  opacity: 0.004 !important;
+}
+.step a,
+.step button {
+  pointer-events: auto;
+}
+.jobs b,
+.jobs span {
+  display: block;
+}
+.jobs b {
+  font-weight: 650;
+}
+.jobs button {
+  min-height: 48px;
+}
+.panel {
+  position: absolute;
+  z-index: 7;
+  inset: 84px 0 0;
+  padding: 0 64px 40px;
+  visibility: hidden;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  display: grid;
+  --tall: 290px; /* everything above and below the picture */
+  grid-template: auto 1fr / minmax(0, max(340px, min(54%, (100vh - var(--tall)) * 1.6))) minmax(0, 1fr);
+  gap: 0 64px;
+  align-items: start;
+}
+.panel .back {
+  justify-self: start;
+}
+.panel .back:has(+ figure) {
+  grid-column: 1/-1;
+}
+.panel figure {
+  height: min(66vh, 100%);
+}
+.panel :is(figure, .tell) {
+  margin-top: 3.5vh;
+}
+.panel .turn {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.turn button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.turn button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.turn svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* the pictures of the app */
+.panel .show {
+  height: auto;
+}
+.stage {
+  overflow: hidden;
+  aspect-ratio: 1.6;
+  border-radius: 8px;
+  outline: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+}
+.track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.slide {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+.slide :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.slide.drawn {
+  padding: 20px 10px;
+}
+.panel .show canvas {
+  width: 100%;
+  margin: 0;
+}
+.show figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 44px;
+  padding: 8px 0;
+  align-items: center;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.play {
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.pick {
+  display: flex;
+  gap: 10px;
+}
+.pick button {
+  width: 80px;
+  height: 50px;
+  overflow: hidden;
+  border-radius: 5px;
+  opacity: 0.6;
+  outline: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  transition: opacity 0.2s;
+}
+.pick button:hover {
+  opacity: 1;
+}
+.pick button[aria-current] {
+  opacity: 1;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.pick button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.pick img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.panel canvas {
+  width: calc(100% + 28px); /* room for the ring around a mark at the very edge */
+  margin: 0 -14px;
+  height: 100%;
+  display: block;
+}
+.panel h3 {
+  margin-top: -0.12em; /* the capitals start level with the picture */
+  font-weight: 600;
+  font-size: clamp(44px, 4.9vw, 92px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.lead {
+  font-size: clamp(21px, 1.7vw, 32px);
+  line-height: 1.32;
+  margin: 20px 0 28px;
+}
+.panel dl {
+  display: grid;
+  gap: 16px;
+}
+.panel dl div {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 4px 24px;
+}
+.panel dt {
+  font-weight: 650;
+}
+.panel dd {
+  margin: 0;
+}
+.panel .act {
+  margin-top: 24px;
+  font-weight: 600;
+}
+.panel.in :is(.tell, figure) {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes nod {
+  from {
+    translate: 0 -3px;
+  }
+  to {
+    translate: 0 3px;
+  }
+}
+@keyframes nudge {
+  from {
+    translate: -3px;
+  }
+  to {
+    translate: 3px;
+  }
+}
+@keyframes rise {
+  from {
+    translate: var(--from, 0) 0;
+    opacity: 0;
+  }
+}
+@media (min-width: 1700px) and (min-height: 860px) {
+  .panel {
+    font-size: 22px;
+  }
+  .panel dl div {
+    grid-template-columns: 170px minmax(0, 1fr);
+  }
+  header {
+    font-size: 17px;
+  }
+}
+@media (max-height: 660px) and (min-width: 1001px) {
+  .panel {
+    font-size: 15.5px;
+    line-height: 1.4;
+    inset: 64px 0 0;
+    padding-bottom: 14px;
+    --tall: 256px;
+  }
+  .panel h3 {
+    font-size: 40px;
+  }
+  .lead {
+    font-size: 19px;
+    margin: 10px 0 14px;
+  }
+  .panel dl {
+    gap: 9px;
+  }
+  .panel .act {
+    margin-top: 8px;
+  }
+  header {
+    height: 64px;
+  }
+}
+@media (max-width: 1250px) {
+  .panel dl div {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 1000px) {
+  header {
+    height: 64px;
+    padding: 0 18px;
+  }
+  header nav {
+    display: none;
+  }
+  header div {
+    gap: 20px;
+  }
+  .panel {
+    inset: 60px 0 54px;
+    padding: 0 18px 24px;
+    display: block;
+  }
+  .panel figure {
+    height: 34vh;
+    margin: 6px 0 22px;
+  }
+  .panel:not(:has(.turn)) {
+    bottom: 0;
+  }
+  .panel .tell {
+    margin-top: 0;
+  }
+  .panel .show {
+    width: min(100%, 640px, max(280px, (100vh - 200px) * 1.6));
+    margin-top: 6px;
+    margin-bottom: 26px;
+  }
+  .show figcaption {
+    font-size: 15px;
+  }
+  .pick button {
+    width: 72px;
+    height: 45px;
+  }
+  /* always in reach of the thumb, where the arrow of the other pages is */
+  .panel .turn {
+    position: fixed;
+    z-index: 1;
+    inset: auto 12px 5px;
+    justify-self: stretch;
+    justify-content: space-between;
+  }
+  .panel.in .turn {
+    animation: none;
+  }
+  .panel h3 {
+    font-size: 42px;
+  }
+  .lead {
+    font-size: 19px;
+    margin: 12px 0 22px;
+  }
+  .panel dl div {
+    grid-template-columns: 1fr;
+  }
+  .panel .act {
+    margin-top: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel.in :is(.tell, figure),
+  .next svg {
+    animation: none !important;
+  }
+  .track {
+    transition: none;
+  }
+}
+body {
+  font:
+    450 18px/1.5 Onest,
+    Arial,
+    sans-serif;
+  background: #0d151e; /* the curtain, until the canvas is there */
+}
+.open .low {
+  max-width: 620px;
+}
+.role {
+  font-weight: 650;
+  font-size: clamp(32px, 3vw, 58px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: 10px;
+}
+/* links that are the point of their page look like buttons */
+.step .act {
+  gap: 10px;
+  align-items: center;
+  font-weight: 550;
+}
+.step .act :is(a, button) {
+  min-height: 48px;
+  padding: 0 20px;
+  gap: 10px;
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  text-decoration: none;
+}
+.step .act :is(.fill, a:hover) {
+  background: #0d151e;
+  color: #fff;
+}
+.step .act .fill:hover {
+  background: #861a30;
+}
+.step .act svg {
+  width: 20px;
+  fill: currentColor;
+}
+.open .act span {
+  margin-left: 12px;
+}
+canvas.over {
+  z-index: 2;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+canvas.heap {
+  z-index: 2;
+  touch-action: none;
+}
+.low {
+  position: absolute;
+  left: 64px;
+  bottom: 56px;
+  text-wrap: balance;
+  max-width: 480px;
+  font-size: 20px;
+  line-height: 1.45;
+}
+.low p {
+  text-wrap: balance;
+}
+.open .low,
+.end .low {
+  left: var(--x);
+}
+/* the last page: how to reach me, then the chat, in one column under the title */
+.end .low {
+  top: var(--y);
+  right: 64px;
+  bottom: 48px;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+}
+.end .act {
+  margin-top: 14px;
+}
+.chat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 22px;
+  padding: 18px;
+  border-radius: 24px;
+  background: #bcc8d3;
+  font-size: 18px;
+}
+.log {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  pointer-events: auto;
+  scrollbar-width: thin;
+  scrollbar-color: currentColor transparent;
+}
+/* something above: fade it, or a line gets cut in half */
+.log.more {
+  mask-image: linear-gradient(#0000, #000 26px);
+}
+.log p {
+  text-wrap: pretty;
+  width: fit-content;
+  max-width: 86%;
+  padding: 10px 16px;
+  border-radius: 18px;
+}
+.log p + p {
+  margin-top: 10px;
+}
+.log .a {
+  background: #dfe6ed;
+  border-bottom-left-radius: 5px;
+}
+.log .q {
+  margin-left: auto;
+  background: #0d151e;
+  color: #fff;
+  border-bottom-right-radius: 5px;
+}
+/* the model is thinking */
+.log .wait:empty {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 2.6em;
+}
+.log .wait:empty::before,
+.log .wait:empty::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: think 0.9s infinite alternate;
+}
+.log .wait:empty::after {
+  animation-delay: 0.45s;
+}
+@keyframes think {
+  from {
+    opacity: 0.2;
+  }
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  line-height: 1.3;
+}
+.who svg {
+  width: 44px;
+  flex: none;
+  fill: #0d151e;
+}
+.who :is(path, rect) {
+  fill: none;
+  stroke: #ff4a35;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.who :is(b, span) {
+  display: block;
+}
+.who span {
+  font-size: 0.86em;
+}
+.tries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.tries button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid currentColor;
+  border-radius: 22px;
+  font-weight: 550;
+}
+.tries button:hover {
+  background: #0d151e;
+  color: #fff;
+}
+.chat form {
+  display: flex;
+  align-items: center;
+  margin-top: 14px;
+  padding: 5px 5px 5px 20px;
+  border-radius: 29px;
+  background: #fff;
+}
+.chat form:focus-within {
+  outline: 2px solid #0d151e;
+}
+.chat input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #0d151e;
+  font: inherit;
+  pointer-events: auto;
+}
+.chat input::placeholder {
+  color: #4b5866;
+  opacity: 1;
+}
+.chat form button {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #861a30;
+  color: #fff;
+}
+.chat form button:hover {
+  background: #6b1226;
+}
+.chat form svg,
+.way svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* the canvas draws the button and its name, so that the page can zoom through a letter */
+.way li {
+  position: absolute;
+}
+.way li button {
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--th) + 6px) 28px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 24px;
+  outline-offset: -8px;
+  font-size: 18px;
+  font-weight: 550;
+}
+.way .name {
+  margin-right: auto;
+  color: #0000;
+}
+.way svg {
+  box-sizing: content-box;
+  padding: 12px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: translate 0.2s;
+}
+.way svg path {
+  stroke: var(--to);
+}
+.way li button:hover svg {
+  translate: 6px;
+}
+.way .count {
+  line-height: 48px;
+}
+.next,
+.hint {
+  display: none;
+}
+button.more {
+  min-height: 52px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+}
+.soft .more {
+  position: absolute;
+  left: 64px;
+  bottom: 56px;
+}
+[hidden] {
+  display: none !important;
+}
+.big {
+  text-wrap: balance;
+  font-weight: 500;
+  font-size: clamp(28px, 2.6vw, 48px);
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+}
+.jobs {
+  line-height: 1.3;
+}
+.jobs b {
+  font-size: 21px;
+  letter-spacing: -0.012em;
+}
+.say {
+  position: absolute;
+  left: 64px;
+  bottom: 56px;
+  width: min(40%, 620px);
+}
+.say .jobs {
+  margin-top: 28px;
+}
+.say .jobs button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  min-height: 56px;
+  border-top: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+}
+/* what opens has an arrow */
+.step .jobs button {
+  position: relative;
+  padding-right: 34px;
+}
+.step .jobs button::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  top: calc(50% - 5px);
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+}
+.step.soft .jobs button::after {
+  top: 32px;
+  right: 28px;
+}
+@media (min-width: 1001px) and (min-height: 661px) {
+  .step.ml .say {
+    width: min(52%, 1000px);
+  }
+  .step.ml .jobs button {
+    min-height: clamp(58px, 4.9vw, 92px);
+  }
+  .step.ml .jobs b {
+    font-size: clamp(22px, 1.85vw, 36px);
+  }
+  .step.ml .jobs span {
+    font-size: clamp(18px, 1.35vw, 26px);
+  }
+}
+/* a phone has no title page at rest, so the name of the field is on the page itself */
+.field {
+  display: none;
+}
+.note,
+.swap {
+  position: absolute;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.swap {
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 7px;
+}
+.soft .big {
+  position: absolute;
+  left: 64px;
+  top: 21%;
+  max-width: 18em;
+  font-size: clamp(32px, 3.7vw, 70px);
+  line-height: 1.12;
+}
+.soft .jobs li {
+  position: absolute;
+}
+.soft .jobs b {
+  font-size: 23px;
+}
+.soft .jobs button {
+  width: 100%;
+  height: 100%;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.ctf .say {
+  font-family: 'JetBrains Mono', monospace;
+}
+.ctf .big {
+  font-size: clamp(24px, 2.1vw, 40px);
+  line-height: 1.35;
+  letter-spacing: -0.04em;
+}
+.ctf .jobs b {
+  font-size: 19px;
+  font-weight: 700;
+}
+.games .say {
+  top: 116px;
+  bottom: auto;
+  width: min(40%, 560px);
+}
+.act {
+  font-size: 18px;
+}
+.panel.ml {
+  color: #0b0b0d;
+}
+.panel.soft {
+  color: #fff;
+}
+.panel.ctf {
+  color: #0c0d10;
+}
+.panel.ctf h3,
+.panel.ctf .lead {
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: -0.05em;
+}
+.panel.ctf h3 {
+  font-size: clamp(34px, 3.7vw, 68px);
+  font-weight: 700;
+}
+.panel.games {
+  color: #fff;
+}
+@media (max-height: 660px) and (min-width: 1001px) {
+  .way li button {
+    padding-top: calc(var(--th) + 3px);
+  }
+  .low {
+    bottom: 24px;
+    font-size: 17px;
+  }
+  .end .low {
+    bottom: 18px;
+  }
+  .role {
+    font-size: 30px;
+    margin-bottom: 6px;
+  }
+  .step .act :is(a, button) {
+    min-height: 44px;
+  }
+  .who {
+    padding-bottom: 8px;
+  }
+  .who svg {
+    width: 36px;
+  }
+  .log p {
+    max-width: 100%;
+  }
+  .tries {
+    margin-top: 8px;
+    gap: 6px;
+  }
+  .tries button {
+    min-height: 36px;
+    padding: 0 12px;
+  }
+  .chat {
+    margin-top: 10px;
+    padding: 12px;
+    font-size: 16px;
+  }
+  .say {
+    bottom: 26px;
+  }
+  .big {
+    font-size: 25px;
+  }
+  .say .jobs {
+    margin-top: 14px;
+  }
+  .say .jobs button {
+    min-height: 46px;
+  }
+  .soft .big {
+    font-size: 34px;
+  }
+  .soft .jobs button {
+    padding: 12px 18px;
+  }
+  .games .say {
+    top: 84px;
+  }
+  .note,
+  .swap {
+    font-size: 15px;
+  }
+}
+@media (min-width: 1700px) {
+  .low {
+    font-size: 25px;
+    max-width: 640px;
+  }
+  .open .low,
+  .end .low {
+    max-width: 820px;
+  }
+  .way li button {
+    font-size: 22px;
+  }
+  .chat {
+    font-size: 22px;
+  }
+  .act {
+    font-size: 21px;
+  }
+  .jobs {
+    font-size: 22px;
+  }
+  .jobs b,
+  .ctf .jobs b {
+    font-size: 27px;
+  }
+  .say .jobs button {
+    min-height: 72px;
+  }
+  .note,
+  .swap {
+    font-size: 21px;
+  }
+}
+@media (max-width: 1000px) {
+  .low {
+    left: 18px;
+    right: 18px;
+    bottom: 24px;
+    font-size: 17px;
+  }
+  .open .low {
+    bottom: auto;
+    top: calc(78px + 30vh + 10px);
+  }
+  .end .low {
+    left: 18px;
+    right: 18px;
+    top: var(--y);
+    bottom: auto;
+    max-height: calc(100% - var(--y) - 18px);
+  }
+  .step .act {
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .step .act :is(a, button) {
+    min-height: 44px;
+    padding: 0 15px;
+  }
+  .open .act span {
+    display: none;
+  }
+  .next {
+    position: absolute;
+    z-index: 5;
+    left: calc(50% - 22px);
+    bottom: 5px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    transition: opacity 0.2s;
+  }
+  .next svg {
+    width: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: nod 1s ease-in-out infinite alternate;
+  }
+  .next.aside {
+    left: auto;
+    right: 12px;
+  }
+  .aside svg {
+    animation-name: nudge;
+  }
+  .next.off {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hint {
+    display: block;
+    margin-top: 12px;
+    font-size: 15px;
+  }
+  .way .low {
+    bottom: 54px;
+    font-size: 15px;
+  }
+  .step .jobs button {
+    padding-right: 24px;
+  }
+  .field {
+    display: block;
+    position: absolute;
+    left: 18px;
+    top: 70px;
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+  /* LinkedIn and GitHub are only their icons, next to the address */
+  .end .act a:not(:first-child) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .end .act {
+    gap: 6px;
+  }
+  .end .act a:first-child {
+    padding: 0 12px;
+    font-size: clamp(14px, 4vw, 16px);
+  }
+  .end .act a:first-child svg {
+    display: none;
+  }
+  .end .act a:not(:first-child) {
+    position: relative;
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .step.soft .jobs button::after {
+    top: 24px;
+    right: 20px;
+  }
+  .chat {
+    margin-top: 12px;
+    font-size: 17px;
+  }
+  .role {
+    font-size: clamp(22px, 6.9vw, 44px);
+    white-space: nowrap;
+  }
+  .way .count {
+    display: none;
+  }
+  .way li button {
+    padding: 0 16px;
+    gap: 14px;
+    font-size: 15px;
+  }
+  .way svg {
+    padding: 8px;
+    width: 20px;
+  }
+  .way li button {
+    padding-top: calc(var(--th) + 8px);
+  }
+  .soft .more {
+    left: 18px;
+    bottom: 50px;
+  }
+  .say,
+  .games .say {
+    left: 18px;
+    right: 18px;
+    width: auto;
+    bottom: 54px;
+  }
+  .games .say {
+    top: 122px;
+    bottom: auto;
+  }
+  .say .jobs {
+    margin-top: 14px;
+  }
+  .say .jobs button {
+    min-height: 50px;
+  }
+  .big,
+  .ctf .big {
+    font-size: 21px;
+  }
+  .jobs b,
+  .ctf .jobs b {
+    font-size: 18px;
+  }
+  .jobs {
+    font-size: 15px;
+  }
+  .step.ctf .jobs b {
+    font-size: 16px;
+  }
+  .step.ctf .jobs span {
+    font-size: 13px;
+  }
+  .note,
+  .swap {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .soft .big {
+    left: 18px;
+    right: 18px;
+    top: 20%;
+    font-size: clamp(25px, 6.8vw, 46px);
+  }
+  .soft .jobs button {
+    padding: 14px 18px;
+  }
+  .act {
+    font-size: 16px;
+  }
+}
+/* the questions to pick from are never cut in half */
+@media (max-width: 1000px) and (max-height: 740px) {
+  .tries li:nth-child(n + 3) {
+    display: none;
+  }
+  .who {
+    padding-bottom: 10px;
+  }
+  .who svg {
+    width: 36px;
+  }
+  .chat {
+    padding: 14px;
+  }
+  .chat form {
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 1000px) and (max-height: 655px) {
+  .tries li:nth-child(n + 2) {
+    display: none;
+  }
+}
+/* without scripts or WebGL: the same text as a page that scrolls */
+.plain,
+.plain body {
+  height: auto;
+  overflow: auto;
+}
+.plain body {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 20px 80px;
+  background: #a3b2c1;
+  color: #0d151e;
+  touch-action: auto;
+}
+html.plain {
+  background: #a3b2c1;
+}
+.plain :is(canvas, .way, .jobs, .panel figure, .note, .swap, .scripted, .field, header nav, header [data-go], .panel button) {
+  display: none;
+}
+.plain :is(h1, h2).sr {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  line-height: 1.1;
+}
+.plain h1.sr {
+  font-size: 44px;
+}
+.plain .step .big {
+  font:
+    500 22px/1.35 Onest,
+    Arial,
+    sans-serif;
+}
+.plain h2.sr {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+.plain :is(header, .step, .step :is(.say, .low, .big), .panel) {
+  position: static;
+  display: block;
+  visibility: visible;
+  width: auto;
+  height: auto;
+  max-width: none;
+  padding: 0;
+  color: inherit;
+  pointer-events: auto;
+}
+.plain .panel h3 {
+  font-size: 30px;
+}
+.plain .step.end {
+  order: 1;
+}

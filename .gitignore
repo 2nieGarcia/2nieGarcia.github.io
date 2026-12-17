@@ -26,3 +26,5 @@ pnpm-debug.log*
 # local tool output
 graphify-out/
 .playwright-mcp/
+model/.trec.txt
+__pycache__/

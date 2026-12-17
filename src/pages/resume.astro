@@ -1,7 +1,6 @@
 ---
-// One viewer for both documents: a top bar switches between the 1-page résumé and the 2-page CV (?doc=cv).
-import Base from '../layouts/Base.astro';
-import Chrome from '../components/home/Chrome';
+// One viewer for both documents: the buttons switch between the 1-page résumé and the 2-page CV (?doc=cv).
+import Page from '../layouts/Page.astro';
 
 const DOCS = [
   { id: 'resume', label: 'Résumé', pages: '1 page', src: '/resume.pdf', file: 'Garcia_Antonio_B_Jr_Resume.pdf' },
@@ -9,43 +8,36 @@ const DOCS = [
 ];
 ---
 
-<Base title="Résumé & CV | Antonio B. Garcia Jr." description="Résumé and full CV of Antonio B. Garcia Jr., BSCS Machine Learning student working in ML and data.">
-  <Chrome client:only="react" />
+<Page title="Résumé and CV | Antonio B. Garcia Jr." description="Résumé and full CV of Antonio B. Garcia Jr., BSCS Machine Learning student working in ML and data.">
   <main class="dv">
-    <nav class="dv-bar" aria-label="Documents">
-      <a class="dv-back cursor-target" href="/">← antonio.sys</a>
-      <div class="dv-switch" role="tablist">
+    <div class="dv-bar">
+      <div class="dv-switch" role="tablist" aria-label="Documents">
         {DOCS.map((d, i) => (
-          <button type="button" role="tab" class="cursor-target" data-doc={d.id} data-src={d.src} data-file={d.file} aria-selected={i === 0 ? 'true' : 'false'}>
-            {d.label} <span>{d.pages}</span>
+          <button type="button" role="tab" data-doc={d.id} data-src={d.src} data-file={d.file} aria-selected={i === 0 ? 'true' : 'false'}>
+            {d.label}, {d.pages}
           </button>
         ))}
       </div>
-      <a class="dv-dl cursor-target" id="dvDl" href={DOCS[0].src} download={DOCS[0].file}>Download ↓</a>
-    </nav>
+      <a id="dvDl" href={DOCS[0].src} download={DOCS[0].file}>Download</a>
+    </div>
 
     <object class="dv-pdf" id="dvPdf" data={`${DOCS[0].src}#view=FitH`} type="application/pdf" aria-label="Résumé">
       <!-- shown where the browser can't display PDFs inline (most phones) -->
       <p class="dv-fallback">This browser can't show the PDF here. <a id="dvOpen" href={DOCS[0].src}>Open it</a> instead.</p>
     </object>
   </main>
-</Base>
+</Page>
 
 <style>
-  .dv { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100svh; max-width: 72rem; margin: 0 auto; padding: 0 var(--gutter) 1.25rem; }
-  .dv-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 1.25rem 0; }
-  .dv-back { font: 0.8rem var(--mono); color: var(--fg); text-decoration: none; }
-  .dv-back:hover { color: var(--accent); }
-  .dv-switch { display: flex; clip-path: var(--notch); box-shadow: inset 0 0 0 1px var(--line); background: rgb(7 9 11 / 0.85); }
-  .dv-switch button { font: var(--display-weight) 0.85rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); background: none; border: 0; padding: 0.75rem 1.2rem; cursor: pointer; }
-  .dv-switch button span { font: 0.7rem var(--mono); letter-spacing: 0.04em; text-transform: none; opacity: 0.8; }
-  .dv-switch button[aria-selected='true'] { background: var(--accent); color: var(--bg); }
-  .dv-switch button:focus-visible { outline: 2px solid var(--fg); outline-offset: -4px; }
-  .dv-dl { font: var(--display-weight) 0.8rem var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg); text-decoration: none; padding: 0.7rem 1rem; clip-path: var(--notch); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 55%, var(--line)); background: rgb(7 9 11 / 0.85); }
-  .dv-dl:hover { background: var(--accent); color: var(--bg); }
-  .dv-pdf { flex: 1; width: 100%; min-height: 0; border: 0; clip-path: var(--notch); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
-  .dv-fallback { margin: 0; padding: 3rem 1.5rem; text-align: center; color: var(--muted); }
-  @media (max-width: 520px) { .dv-back { flex-basis: 100%; } }
+  .dv { display: flex; flex-direction: column; height: calc(100svh - 84px); min-height: 420px; padding-bottom: 24px; }
+  .dv-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 28px; padding-bottom: 16px; }
+  .dv-switch { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+  .dv-switch button { min-height: 44px; padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .dv-switch button:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  .dv-switch button[aria-selected='true'] { font-weight: 650; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+  .dv-bar a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  .dv-pdf { flex: 1; width: 100%; min-height: 0; border: 0; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+  .dv-fallback { margin: 0; padding: 48px 24px; }
 </style>
 
 <script>

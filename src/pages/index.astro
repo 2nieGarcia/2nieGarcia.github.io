@@ -1,56 +1,174 @@
 ---
-import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
-import { getImage } from 'astro:assets';
+// The text of the home page. src/site/main.js lays it over one canvas and moves between the steps.
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Home from '../components/home/Home';
-import { coverDataUri } from '../lib/cover';
-import fallenAngel from '../assets/art/fallen-angel.jpg'; // public domain, Wikimedia Commons
-import fs from 'node:fs';
+import { EMAIL, SAY, TRIES, FIELDS, SOON, P, of } from '../site/facts.js';
+import { pictureOf } from '../site/pics.js';
+import { FLAG } from '../flag';
+import '../styles/home.css';
 
-// Résumé and CV: drop PDFs at public/resume.pdf and public/cv.pdf and their hero and footer buttons appear.
-const resume = fs.existsSync('public/resume.pdf') ? '/resume.pdf' : undefined;
-const cv = fs.existsSync('public/cv.pdf') ? '/cv.pdf' : undefined;
+// step numbers: 0 me, 1 the list, then two per field (its title, then what is in it), then the end
+const END = 2 + FIELDS.length * 2;
+const NAV: [string, number][] = [...FIELDS.map(([id, name], k): [string, number] => [id === 'ctf' ? 'CTF' : name, 2 + k * 2]), ['Contact', END]];
 
-const byOrder = (a: CollectionEntry<'projects'>, b: CollectionEntry<'projects'>) =>
-  a.data.order - b.data.order || b.data.pushedAt.localeCompare(a.data.pushedAt);
-const projects = await Promise.all(
-  (await getCollection('projects')).sort(byOrder).map(async (p) => ({
-    slug: p.id,
-    title: p.data.title,
-    tagline: p.data.tagline ?? '',
-    stack: p.data.stack,
-    note: p.data.note,
-    href: `/projects/${p.id}/`,
-    image: p.data.screenshots[0] ? (await getImage({ src: p.data.screenshots[0], inferSize: true, width: 1100 })).src : coverDataUri(p.id),
-  })),
-);
+const LINKS = [
+  [EMAIL, `mailto:${EMAIL}`, 'M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z'],
+  ['LinkedIn', 'https://www.linkedin.com/in/2nie', 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z'],
+  ['GitHub', 'https://github.com/2nieGarcia', 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'],
+];
 
-// Gallery: drop photos into src/assets/gallery/. The file name is the caption: "02-pitching-nura.jpg" -> "pitching nura".
-const files = import.meta.glob<{ default: ImageMetadata }>('../assets/gallery/*.{jpg,jpeg,png,webp,avif}', { eager: true });
-const photos = await Promise.all(
-  Object.entries(files)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(async ([path, mod]) => ({
-      src: (await getImage({ src: mod.default, width: 1200 })).src,
-      caption: path.split('/').pop()!.replace(/\.\w+$/, '').replace(/^\d+[-_]?/, '').replace(/[-_]+/g, ' '),
-    })),
-);
-
-const leadership = await getEntry('about', 'leadership');
-const art = (await getImage({ src: fallenAngel, width: 2400, format: 'webp' })).src;
+// a project gets a link to its longer page once its repo has the portfolio topic
+const featured = new Set((await getCollection('projects')).map((p) => p.id));
+const projects = P.map((p, n) => {
+  const kin = of(p.in);
+  const slug = p.links.map(([, href]) => href.match(/^https:\/\/github\.com\/2nieGarcia\/([^/]+)$/)?.[1].toLowerCase()).find(Boolean);
+  return {
+    ...p,
+    n,
+    field: FIELDS.find(([id]) => id === p.in)![1],
+    picture: pictureOf(p.id).notes.map((note: any[]) => note[0].join(' ')).join('. ') || p.line,
+    page: slug && featured.has(slug) ? `/projects/${slug}/` : undefined,
+    next: kin[kin.indexOf(n) + 1] as number | undefined,
+    prev: kin[kin.indexOf(n) - 1] as number | undefined,
+    place: [kin.indexOf(n) + 1, kin.length],
+  };
+});
 ---
 
-<Base
-  title="Antonio B. Garcia Jr. | ML & Data"
-  description="BSCS Machine Learning student building ML models, data pipelines and the systems around them, and leading the hackathon teams that ship them. Open to ML and data internships."
->
-  <Home client:only="react" projects={projects} photos={photos} leadershipHtml={leadership?.rendered?.html ?? ''} art={art} resume={resume} cv={cv} />
-  <noscript>
-    <main style="padding: 4rem 1.5rem; max-width: 46rem; margin: 0 auto">
-      <h1>Antonio B. Garcia Jr.</h1>
-      <p>ML and data. I build ML models, data pipelines, and the systems around them.</p>
-      <ul>{projects.map((p) => <li><a href={p.href}>{p.title}</a>{p.tagline && ` — ${p.tagline}`}</li>)}</ul>
-      <p><a href="mailto:garciaantoniojrb@gmail.com">garciaantoniojrb@gmail.com</a></p>
-    </main>
-  </noscript>
+<Base class="plain" title="Antonio B. Garcia Jr. | DL/ML engineering" description="Computer science student in Metro Manila working in machine learning. I build models for problems around me: missed diagnoses, unread contracts, clinics nobody can find." themeColor="#0d151e">
+  <script is:inline slot="head">
+    // the page is plain text until this says otherwise, and again if the scripts have not started in 12 seconds
+    (() => {
+      let plain = false;
+      try { plain = !!sessionStorage.getItem('plain'); } catch {}
+      const root = document.documentElement;
+      root.classList.toggle('plain', plain);
+      if (!plain) setTimeout(() => window.site || root.classList.add('plain'), 12000);
+    })();
+  </script>
+
+  <Fragment set:html={`<!--\n  You opened the source, so this one is yours:\n\n    ${FLAG}\n\n  Give it to the chat on the last page.\n-->`} />
+
+  <canvas class="gl" aria-hidden="true"></canvas>
+  <h1 class="sr">Antonio B. Garcia Jr.</h1>
+  <header>
+    <button data-go="0">Antonio B. Garcia Jr.</button>
+    <nav aria-label="Fields">{NAV.map(([label, step]) => <button data-go={step}>{label}</button>)}</nav>
+    <div><a href="/resume/">Resume</a><a href="https://github.com/2nieGarcia">GitHub</a></div>
+  </header>
+
+  <section class="step open" data-p="0">
+    <div class="low">
+      <p class="role">DL/ML engineering</p>
+      <p>{SAY.open}</p>
+      <p class="act"><button class="scripted fill" data-go={END}>Get in touch</button><a href="/resume/">Resume</a><span class="scripted">Scroll to look closer</span></p>
+    </div>
+  </section>
+  <section class="step way" data-p="1">
+    <h2 class="sr">What I do</h2>
+    <ul>{FIELDS.map(([id, name], k) => (
+      <li><button data-go={2 + k * 2}>
+        <span class="name">{name}</span>
+        <span class="count">{SOON.includes(id) ? 'Coming soon' : `${of(id).length} ${of(id).length === 1 ? 'project' : 'projects'}`}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </button></li>
+    ))}</ul>
+    <p class="low">{SAY.junior}</p>
+  </section>
+
+  {
+    FIELDS.map(([id, name], k) => {
+      const says = <p class="big">{SAY[id as keyof typeof SAY]}</p>;
+      const jobs = !SOON.includes(id) && <ul class="jobs">{of(id).map((n) => <li><button data-open={n}><b>{P[n].h}</b><span>{P[n].is}</span></button></li>)}</ul>;
+      const more = !SOON.includes(id) && <button class="more" data-more={id} hidden />;
+      return (
+        <>
+          <section class="step" data-p={2 + k * 2}><h2 class="sr">{name}</h2></section>
+          <section class:list={['step', id]} data-p={3 + k * 2}>
+            <h2 class="field">{name}</h2>
+            {id === 'soft' ? <>{says}{jobs}{more}</> : <div class="say">{says}{jobs}{more}{id === 'games' && <p class="hint">Tap the letters.</p>}</div>}
+            {id === 'ml' && <><p class="note" aria-live="polite" /><button class="swap" aria-pressed="false">Take the lab tests away</button></>}
+          </section>
+        </>
+      );
+    })
+  }
+
+  <button class="next scripted off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg></button>
+  <button class="next aside scripted off" aria-label="See the projects one by one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+
+  <section class="step end" data-p={END}>
+    <h2 class="sr">Hire me</h2>
+    <div class="low">
+      <p>{SAY.end}</p>
+      <p class="act">{LINKS.map(([label, href, icon]) => <a href={href}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg><span>{label}</span></a>)}</p>
+      <div class="chat scripted">
+        <div class="who">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" /><path d="M3 17l5 1M37 17l-5 1M18 19q2-2 4 0" /><rect x="8" y="15" width="10.5" height="9" rx="3.5" /><rect x="21.5" y="15" width="10.5" height="9" rx="3.5" /></svg>
+          <p><b>Ask about me</b><span>A small language model, running in your browser</span></p>
+        </div>
+        <div class="log" role="log" tabindex="0" aria-label="Chat">
+          <p class="a">{SAY.chat}</p>
+          <ul class="tries">{TRIES.map((q) => <li><button>{q}</button></li>)}</ul>
+        </div>
+        <form>
+          <label class="sr" for="ask">Your question</label>
+          <input id="ask" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Ask a question" />
+          <button aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  {
+    projects.map((p) => (
+      <article class:list={['panel', p.in]} data-n={p.n} aria-label={p.h}>
+        <button class="back" data-shut>Back to {p.field}</button>
+        {p.place[1] > 1 && (
+          <nav class="turn" aria-label={`Projects in ${p.field}`}>
+            <button data-open={p.prev} disabled={p.prev === undefined} aria-label={p.prev === undefined ? 'No project before this one' : `Previous: ${P[p.prev].h}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+            <span>{p.place[0]} of {p.place[1]}</span>
+            <button data-open={p.next} disabled={p.next === undefined} aria-label={p.next === undefined ? 'No project after this one' : `Next: ${P[p.next].h}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+          </nav>
+        )}
+        {p.shots ? (
+          <figure class="show">
+            <div class="stage">
+              <div class="track">
+                {p.shots.map(([file, says]) => (
+                  <div class="slide" data-says={says}>
+                    {file.endsWith('.mp4') ? (
+                      <video data-src={`/media/${file}`} data-poster={`/media/${file.replace('mp4', 'webp')}`} aria-label={says} muted loop playsinline preload="none" />
+                    ) : (
+                      <img data-src={`/media/${file}`} alt={says} />
+                    )}
+                  </div>
+                ))}
+                <div class="slide drawn" data-says="The idea, drawn"><canvas role="img" aria-label={p.picture} /></div>
+              </div>
+            </div>
+            <figcaption><span class="says">{p.shots[0][1]}</span><button class="play" hidden>Pause</button></figcaption>
+            <div class="pick">
+              {p.shots.map(([file, says]) => <button aria-label={says}><img data-src={`/media/${file.replace('mp4', 'webp')}`} alt="" /></button>)}
+              <button aria-label="The idea, drawn"><canvas /></button>
+            </div>
+          </figure>
+        ) : (
+          <figure><canvas role="img" aria-label={p.picture} /></figure>
+        )}
+        <div class="tell">
+          <h3>{p.h}</h3>
+          <p class="lead">{p.line}</p>
+          <dl>{p.more.map(([what, text]) => <div><dt>{what}</dt><dd>{text}</dd></div>)}</dl>
+          <p class="act">
+            {p.links.map(([label, href]) => <a href={href}>{label}</a>)}
+            {p.page && <a href={p.page}>Full write-up</a>}
+          </p>
+        </div>
+      </article>
+    ))
+  }
+  <script>
+    import '../site/main.js';
+  </script>
 </Base>

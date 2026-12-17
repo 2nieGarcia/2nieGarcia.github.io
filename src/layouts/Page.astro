@@ -1,0 +1,23 @@
+---
+// The pages around the home page: the same colors, type and sand grain, and they scroll like any other page.
+import Base from './Base.astro';
+import '../styles/page.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const LINKS = [['/bio/', 'My story'], ['/resume/', 'Resume'], ['https://github.com/2nieGarcia', 'GitHub']];
+---
+
+<Base {...Astro.props}>
+  <slot name="head" slot="head" />
+  <header class="top">
+    <a href="/">Antonio B. Garcia Jr.</a>
+    <nav aria-label="Site">
+      {LINKS.map(([href, label]) => <a href={href} aria-current={href === here ? 'page' : undefined}>{label}</a>)}
+    </nav>
+  </header>
+  <slot />
+</Base>

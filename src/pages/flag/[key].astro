@@ -1,0 +1,46 @@
+---
+// The page behind the flag (src/flag.ts). Nothing links to it and search engines are told to leave it out.
+import { Image } from 'astro:assets';
+import Page from '../../layouts/Page.astro';
+import { KEY } from '../../flag';
+
+export const getStaticPaths = () => [{ params: { key: KEY } }];
+
+const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/gallery/*.jpg', { eager: true });
+const photo = (n: string) => Object.entries(photos).find(([path]) => path.includes(`/${n}-`))![1].default;
+const SHOTS = [
+  ['02', 'Demoing Project Kilos on stage.'],
+  ['03', 'Heads down, middle of a hackathon.'],
+  ['01', 'Also the middle of a hackathon.'],
+  ['04', 'InnOlympics 2026, the mentorship period. Nura came out of this one.'],
+  ['05', 'Notion Study Jam.'],
+  ['06', 'Team Chicken Wings.'],
+  ['07', 'Second place.'],
+];
+---
+
+<Page title="You found it | Antonio B. Garcia Jr." description="The page behind the flag.">
+  <meta name="robots" content="noindex" slot="head" />
+  <main>
+    <h1>You found it</h1>
+    <div class="prose">
+      <p>You went looking in the source, so you get what the front page leaves out.</p>
+      <p>Games got me into coding, and I have still not shipped one of my own. It is on the list, right under sleep. My first hackathon taught me the most: I led a team without knowing what any of us were doing. Now I show up with a plan.</p>
+      <p>Off the clock I am reading up on the math under machine learning, and on quantitative trading, where statistics meets noisy data.</p>
+    </div>
+    <ul>
+      {SHOTS.map(([n, text]) => <li><figure><Image src={photo(n)} width={900} alt={text} /><figcaption>{text}</figcaption></figure></li>)}
+    </ul>
+    <p>Play CTFs too? <a href="mailto:garciaantoniojrb@gmail.com?subject=I%20found%20the%20flag">Tell me how you found it</a>. The rest of the story is <a href="/bio/">here</a>.</p>
+  </main>
+</Page>
+
+<style>
+  main { padding: 5vh 0 96px; }
+  .prose { margin: 32px 0 48px; }
+  ul { columns: 3 300px; column-gap: 20px; margin: 0 0 40px; padding: 0; list-style: none; }
+  li { break-inside: avoid; margin-bottom: 24px; }
+  figure { margin: 0; }
+  figure :global(img) { display: block; width: 100%; }
+  figcaption { margin-top: 8px; font-size: 15px; }
+</style>

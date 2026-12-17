@@ -17,10 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/cache@v6 # MiniLM weights used by the index build
-        with:
-          path: ~/.cache/huggingface
-          key: hf-minilm-l6-v2
       - uses: withastro/action@v6
         env:
           GH_TOKEN: ${{ secrets.PORTFOLIO_TOKEN || secrets.GITHUB_TOKEN }}
