@@ -358,7 +358,7 @@ export function stepper(draw, { speed = 4, fold = 5, last, pass, jump, look, sid
     const dt = Math.min(0.05, (now - then) / 1000),
       goal = open >= 0 ? 1 : 0;
     then = now;
-    if (x !== to && (open >= 0 || o < 0.25)) {
+    if (x !== to && (open >= 0 || o < 0.04)) {
       [x, v] = spring(x, to, v, speed / Math.max(1, Math.abs(to - x)) ** 0.22, dt);
       dirty = true;
     } // an open project folds away before the page moves on

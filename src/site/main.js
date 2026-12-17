@@ -439,7 +439,7 @@ function level(q, i, [bg, ink, red], what) {
 // under the mouse my name shows what it is made of: the job, written over and over
 let heat = null,
   warm = 0;
-const JOB = 'dl/ml engineering ';
+const JOB = 'machine learning and data engineering ';
 function under(dt, on) {
   const g = NW;
   heat ||= { v: new Float32Array(g.ch.length), shot: null };
@@ -776,7 +776,7 @@ function build() {
   name = lettering(area);
   const names = FIELD.map((f) => f[1]);
   choose();
-  end = small() ? lines(['Hire me'], 64, 84, 1) : lines(['Hire me'], H * 0.17, top, 1, W - m - X - 50, X);
+  end = small() ? lines(['Contact me'], 64, 84, 1, (W - m * 2) * 0.94) : lines(['Contact me'], H * 0.17, top, 1, W - m - X - 50, X);
   document.body.style.setProperty('--y', `${end[0].y + (small() ? 16 : low ? 18 : 34)}px`);
   art = {
     title: names.map((s) =>
@@ -1057,7 +1057,7 @@ function into(w, p, q, e) {
 }
 swap.addEventListener('click', () => {
   off = !off;
-  swap.textContent = off ? 'Put the lab tests back' : 'Take the lab tests away';
+  swap.textContent = off ? 'Put the lab tests back' : 'Remove the lab tests';
   swap.setAttribute('aria-pressed', off);
   say();
   wake();
@@ -1212,7 +1212,8 @@ const start = () =>
           if (e && heaped(q)) pile = [(1 - e) * H, H, 0, e < 0.6];
           else if (heaped(p)) pile = [-e * H * 0.45, (1 - e) * H, e * 0.35];
         }
-        if (o > 0 && shown >= 0) {
+        if (o > 0 && shown >= 0 && !f) {
+          // not while the page moves: the last of the folding would lie on top of the next page
           turnTo(shown);
           OPEN[P[shown].in](shown, o);
           c.globalAlpha = ease((o - 0.7) / 0.3);

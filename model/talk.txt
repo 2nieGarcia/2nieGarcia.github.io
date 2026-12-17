@@ -74,7 +74,7 @@ Q: nice to meet you
 Q: (test|testing)
 
 [talk.thanks]
-A: You’re welcome. If you want to talk for real, my email is on this page.
+A: You’re welcome. My email is on this page if you want to talk.
 Q: (thanks|thank you|thanks a lot|thank you so much|ty|cheers|salamat|great thanks)
 Q: (that helps|that is helpful|good to know|perfect|nice|cool|awesome|great|ok|okay|got it|wow|impressive|interesting)
 Q: (bye|goodbye|see you|that is all|have a nice day)
@@ -116,7 +116,7 @@ Q: how (many|much) (parameters|weights|layers|data) (do you have|does it have|do
 Q: how (small|large) (are you|is the model|is this language model)
 
 [talk.unknown]
-A: I don’t have an answer for that one. Email me and you’ll get a real one.
+A: I don’t have an answer for that one. Email me and I’ll answer it myself.
 Q: (can|could) you (do|write|finish) my (homework|assignment|essay|thesis|code)
 Q: (help me|can you help me) (with my homework|with math|write code|fix my code)
 
@@ -145,7 +145,7 @@ Q: how much (money|pay|salary) (do you need|would you want|are you expecting)
 Q: what is your (salary range|asking salary|desired salary|budget)
 
 [me.about]
-A: I’m Antonio B. Garcia Jr., a third-year computer science student in the Philippines on the machine learning track. I build models and the software around them, and I usually lead the team.
+A: I’m Antonio B. Garcia Jr., a 3rd year computer science student at National University Manila, on the machine learning track. I build models and the software around them.
 Q: (tell me about yourself|introduce yourself|describe yourself|who is antonio|who is antonio garcia|give me a summary|who is this)
 Q: (give me|what is) (a quick|your|the) (intro|summary|overview|elevator pitch|background|story in short)
 Q: what do you do( for a living|)
@@ -164,7 +164,7 @@ Q: (what is|what's|walk me through|describe|tell me) your (background|story so f
 Q: (background|your background)
 
 [me.open]
-A: Yes. I’m open to AI and machine learning internships, and to roles I can do alongside my degree. Email me and we can talk.
+A: Yes. I’m open to internships and jobs in machine learning and data engineering. Email me and we can talk.
 Q: are you (available|open to work|looking for work|looking for a job|free|hireable|for hire|employed|working right now)
 Q: are you (looking for|open to|interested in|available for) (an internship|internships|a full time role|full time work|part time work|freelance work|contract work|a job|new opportunities|offers)
 Q: (can|could|may) (i|we) hire you
@@ -183,7 +183,7 @@ Q: (do you have|got) (time|room|space|capacity) for (a side job|side work|a smal
 Q: (is|would) (you|this person) (be a good fit|fit|be suitable) for (a data analyst|an ml|a data science|a backend|an ai) (role|job|internship)
 
 [me.why]
-A: Because I finish things and I check my own numbers. I found out why 99% accuracy in kidney disease papers misleads, shipped Nura in 24 hours with a team of four, and have led up to 13 people.
+A: I like finding out why something happens, and I check my results before I trust them. That’s how I found out why so many kidney disease models score 99%. I also shipped Nura in 24 hours with a team of four.
 Q: why should (i|we|anyone|a company) (hire|pick|choose|interview) you
 Q: what (makes you different|makes you special|makes you stand out|sets you apart|makes you unique)
 Q: what (are your strengths|is your biggest strength|is your greatest strength|are you good at|are you best at|do you do well)
@@ -352,7 +352,7 @@ Q: (have you|did you) (led|lead|managed|run) (a team|teams|people|others|a group
 Q: any (leadership|team lead|management) (experience|background)
 
 [me.style]
-A: I plan first. I split the work so everyone can build at the same time, and I usually design the system. If I don’t know something yet, give me a night.
+A: I plan first. I split the work so everyone can build at the same time, and I usually design the system.
 Q: how do you (work|like to work|approach a problem|solve problems|start a project|plan|handle deadlines|handle pressure|learn new things|deal with things you don't know|work in a team)
 Q: what is your (work style|working style|process|workflow|work ethic|approach|philosophy)
 Q: are you (a fast learner|a quick learner|organized|hard working|reliable|a self starter|independent)
@@ -566,7 +566,7 @@ Q: how well do you know (aws|azure|spark|excel|unity|flutter|angular|mongodb|ter
 Q: can you work with (azure|spark|kafka|excel|sap|jira|unity|airflow|mongodb)
 
 [me.projects]
-A: Beyond 99% and Nura are the ones to start with. Then JuryBee, Lead Pipeline, Narai, Bantay-Dagitab and a card game called Ghost Payroll. They are all in the menu.
+A: Beyond 99% and Nura are the ones to start with. Then JuryBee, Lead Pipeline, Narai and Bantay-Dagitab. They are all in the menu. I’m also making a card game called Ghost Payroll.
 Q: what (have you built|projects have you done|projects do you have|did you build|have you made|are your projects|projects have you worked on|have you shipped|do you build)
 Q: (show me|tell me about|list) your (projects|work|portfolio|apps|creations)
 Q: (how many|which) projects (do you have|have you done|have you finished)
@@ -613,7 +613,7 @@ F: (which|what) (models|algorithms|methods) did you (try|test|use|compare)
 F: what did you compare
 
 [ckd.state]
-A: It flagged 86% of cases among patients it had never seen, after learning from 7,363 adults. It screens, it does not diagnose. The app is online, linked from Beyond 99% on this site.
+A: It flagged 86% of cases among patients it had never seen, after learning from 7,363 adults. It tells you who should get tested, it can’t diagnose anyone. The app is online, linked from Beyond 99% on this site.
 Q: how (accurate|good|reliable) is (the kidney model|beyond 99%|the kidney check|the ckd model|the kidney app|your kidney disease model)
 Q: can i try (the kidney app|beyond 99%|the kidney check)
 Q: (is|can) (the kidney app|beyond 99%|the kidney model) (a diagnosis|diagnose people|safe to use|a medical device)
@@ -673,7 +673,7 @@ F: what (happens|does it do) (in an emergency|if someone is dying|in emergencies
 F: is it medical advice
 
 [jury.what]
-A: Send it a contract and it tells you which clauses are risky and which ones are missing. In the demo it noticed that a contract never said which law applies.
+A: It reads a contract and points out the risky clauses and the missing ones. In the demo it noticed that a contract never said which law applies.
 Q: (tell me about|what is|explain|describe|what does|how does) (jurybee|jury bee|the contract reader|the contract analyzer|the legal project|the legal ai|the contract project)( do| work|)
 Q: (do you have|any) (legal|legal tech|law|contract) (experience|projects|work)
 Q: (jurybee|jury bee|contract reader)
@@ -722,7 +722,7 @@ A: It works from the first command to the review queue in Telegram. In a test ru
 Q: (is the lead pipeline live|can i try the lead pipeline|how good is the lead pipeline|does the lead pipeline work)
 
 [narai.what]
-A: Habits, tasks and focus time in plain files you own. It pauses the timer when you drift to a distraction. Free, offline, for Windows and Linux.
+A: A free app for habits, tasks and focus time, for Windows and Linux. It works offline, saves everything as plain files on your computer, and pauses the timer when you get distracted.
 Q: (tell me about|what is|explain|describe|what does|how does) (narai|the habit app|the habit tracker|the task app|the to-do app|the desktop app|the productivity app)( do| work|)
 Q: have you (built|made|shipped) (a desktop app|a desktop application|an app people can download|a productivity app)
 Q: (narai|habit tracker|habit app)
@@ -732,7 +732,7 @@ Q: (what's|whats) narai( about|)
 Q: (so |)what is narai (about|exactly|for)
 
 [narai.role]
-A: It’s my own app. Others kept the features I wanted behind a subscription and my data on their servers, so I made one.
+A: It’s my own app. The ones I tried put features behind a subscription and kept my data on their servers, so I made my own.
 Q: why did you (make|build) narai
 Q: who (built|made) narai
 F: why did you (make|build) it
@@ -752,7 +752,7 @@ F: is it free
 F: does it work on (mac|windows|linux)
 
 [bantay.what]
-A: A home power monitor that warns a family before the electricity bill surprises them. A clamp on the main wire reads the power, and three readings in a row above the forecast raise a warning.
+A: It warns a family when they’re using more power than expected, before the bill comes. A clamp on the main wire reads the power, and three readings in a row above the forecast raise a warning.
 Q: (tell me about|what is|explain|describe|what does|how does) (bantay dagitab|bantay-dagitab|bantay|the power monitor|the energy monitor|the electricity project|the power bill alarm|your capstone|the capstone)( do| work|)
 Q: (do you have|any) (energy|electricity|power|utilities) (experience|projects|work)
 Q: (bantay dagitab|bantay-dagitab|capstone|energy monitor)
@@ -778,7 +778,7 @@ A: It runs end to end: readings, alerts, scanned bills and the chat all land on 
 Q: (is bantay-dagitab live|can i try bantay-dagitab|does bantay-dagitab work|is the capstone finished|is bantay-dagitab finished)
 
 [ctf.what]
-A: I take programs apart to find what they hide. There are 24 picoCTF writeups on GitHub, twelve easy and twelve medium, each with the challenge, the solve and the lessons.
+A: Taking programs apart taught me a lot about writing them. There are 24 picoCTF writeups on GitHub, twelve easy and twelve medium. Some I solved with hints, and those are marked.
 Q: (tell me about|what is|explain|what are) (your ctf writeups|your ctf work|capture the flag|the writeups|your reverse engineering|the reverse engineering|picoctf|your ctfs|ctf)
 Q: (do you know|do you do|do you have experience with|have you done|are you good at) (cybersecurity|security|reverse engineering|ctf|ctfs|hacking|ethical hacking|penetration testing|infosec|malware analysis)
 Q: are you a hacker
@@ -811,7 +811,7 @@ Q: (what's|whats) ghost payroll( about|)
 Q: (so |)what is ghost payroll (about|exactly|for)
 
 [ghost.role]
-A: It’s my own project, and the first game I’m finally making myself.
+A: It’s my own project, and the first game I’m making.
 Q: who (is making|made|built) ghost payroll
 
 [ghost.stack]
@@ -819,7 +819,7 @@ A: Godot and GDScript. The rules know nothing about the screen, so tests can pla
 Q: what (is ghost payroll made with|is ghost payroll built with|engine do you use|engine did you use|game engine do you use)
 
 [ghost.state]
-A: You can play it in a browser and on Windows, but it isn’t released yet.
+A: It isn’t released yet. The Games page on this site says coming soon.
 Q: (is ghost payroll out|can i play ghost payroll|when is ghost payroll coming out|is ghost payroll released|where can i play your game)
 F: can i play it
 F: when does it come out
@@ -848,7 +848,7 @@ Q: what are you (hoping for|aiming for|working towards)
 Q: what is your (plan|goal|dream|long term plan)
 
 [me.fun]
-A: Games, puzzles and picoCTF. The longer version is on the My story page, with an angry angel.
+A: Games, puzzles and picoCTF. There’s more on the My story page, next to a painting called The Fallen Angel.
 Q: what (do you do for fun|do you do in your free time|are your hobbies|do you like to do|do you do outside of work|do you do outside work)
 Q: do you (have hobbies|play games|play video games|like games|have any hobbies)
 Q: what is (a fun fact about you|something interesting about you|your favorite game|your favorite quote)

@@ -43,7 +43,7 @@ await page.waitForFunction(() => [...document.querySelectorAll('.panel[data-n="0
 await show.locator('.pick button').nth(1).click();
 assert.equal(await show.getAttribute('data-at'), '1');
 await show.locator('.stage').click();
-assert.equal(await show.locator('.says').textContent(), 'The idea, drawn');
+assert.equal(await show.locator('.says').textContent(), 'Diagram');
 await show.locator('.stage').click();
 assert.equal(await show.getAttribute('data-at'), '0');
 await page.keyboard.press('ArrowRight');
@@ -97,7 +97,7 @@ const flag = (await (await page.request.get(url)).text()).match(/flag\{.*?\}/)[0
 const hidden = await prize(flag);
 assert.match(hidden, /^\/flag\/\w{16}\/$/);
 assert.equal((await page.request.get(new URL(hidden, url).href)).status(), 200);
-assert.match(await prize('flag{give_me_a_night}'), /youtube/);
+assert.match(await prize('flag{nice_try}'), /youtube/);
 
 // more projects than fit: a button deals the next ones, and an opened project brings its own part of the list along
 const tight = await open({ viewport: { width: 1280, height: 340 } }, '#ml');
@@ -115,6 +115,26 @@ await at(tight, 3, 1);
 await tight.keyboard.press('Escape');
 await at(tight, 3);
 assert.equal(await tight.locator('.step.ml [data-open="1"]').isVisible(), true);
+
+// an opened project has folded away before the page moves on
+const left = await open({}, '#soft');
+await ready(left);
+await at(left, 5);
+await left.evaluate(() => site.open(4));
+await at(left, 5, 4);
+const over = await left.evaluate(
+  () =>
+    new Promise((done) => {
+      let most = 0;
+      site.go(6);
+      const look = () => {
+        if (site.x > 5.001) most = Math.max(most, site.o);
+        site.x > 5.99 ? done(most) : requestAnimationFrame(look);
+      };
+      look();
+    }),
+);
+assert.ok(over < 0.05, `still ${over} open`);
 
 // every other way in: straight to a field, reduced motion, a phone, no WebGL, no scripts
 const link = await open({}, '#soft');

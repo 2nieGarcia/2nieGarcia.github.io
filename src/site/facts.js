@@ -3,16 +3,16 @@
 export const EMAIL = 'garciaantoniojrb@gmail.com';
 const gh = (r) => ['Code on GitHub', 'https://github.com/2nieGarcia/' + r];
 export const SAY = {
-  junior: 'Junior by name, and by job title for now. If I don’t know something yet, give me a night.',
-  ml: 'Models for problems around me: missed diagnoses, unread contracts, clinics nobody can find.',
-  soft: 'A desktop app anyone can download, and a meter that reads a home’s power.',
-  ctf: 'I take programs apart to find what they hide, then write down how I did it.',
-  games: 'Games got me into coding. I’m finally making one of my own. Coming soon.',
-  end: 'If something here is close to what you need, write to me.',
-  open: 'Third-year computer science student in Metro Manila, graduating in 2028. Open to AI and machine learning internships, and to roles alongside my degree.',
-  chat: 'Hi. Ask about my work, skills or school. I only know my CV and this site.',
+  me: '3rd year Computer Science @ National University - Manila, graduating in 2028',
+  ml: 'I like researching a problem until I understand it, then building something for it.',
+  soft: 'I like making things anyone can use. Both of these came from something I wanted to fix.',
+  ctf: 'Taking programs apart taught me a lot about writing them. I also like cybersecurity and looking for the weak spot.',
+  games: 'Games were my childhood. They’re why I love computers and how I got into coding. I’m making my own now, coming soon.',
+  end: 'Email me, or ask the chat if you just want a quick answer.',
+  open: 'Open to machine learning and data engineering internships and jobs',
+  chat: 'Hi! Ask me about my projects, skills or school. I only know what’s on this site and in my CV.',
 };
-export const BAIT = 'flag{give_me_a_night}'; // the flag everybody can see. The real one is in src/flag.ts
+export const BAIT = 'flag{nice_try}'; // the flag everybody can see. The real one is in src/flag.ts
 export const TRIES = ['Are you open to work?', 'What have you built?', 'Have you led a team?'];
 export const SOON = ['games']; // fields that only say "Coming soon". Take one out of this list and its projects are back
 export const FIELDS = [
@@ -28,11 +28,11 @@ export const P = [
     id: 'ckd',
     shots: [
       ['ckd-1.webp', 'One patient, sent for a kidney test'],
-      ['ckd-2.webp', 'A whole list at once. The few tests go to the highest scores'],
+      ['ckd-2.webp', 'A list of patients, with the ones to test first on top'],
     ],
     h: 'Beyond 99%',
     is: 'Kidney disease check',
-    line: 'A kidney disease check that works without a lab, built after I found out why the famous 99% scores mislead.',
+    line: 'A kidney disease check that doesn’t need lab tests. I built it after finding out why so many models score 99%.',
     links: [['Try the app', 'https://intro-ml-final-k5xt73im3xwcggoc8x3mws.streamlit.app/'], gh('intro-ml-final')],
     more: [
       [
@@ -41,7 +41,7 @@ export const P = [
       ],
       [
         'What I built',
-        'A screening app for health workers with no lab nearby. It learned from 7,363 adults and flagged 86% of cases in patients it had never seen. It screens, it does not diagnose.',
+        'A screening app for health workers with no lab nearby. It learned from 7,363 adults and flagged 86% of cases in patients it had never seen. It tells you who should get tested. It can’t diagnose anyone.',
       ],
       ['My part', 'All of it. Solo project, 2026. Python, scikit-learn, pandas, Streamlit.'],
     ],
@@ -65,7 +65,7 @@ export const P = [
       ],
       [
         'My part',
-        'Team lead, four people, 24 hours at InnOlympics 2026. I designed the system and wrote the part every message goes through.',
+        'I led a team of four in a 24-hour hackathon, InnOlympics 2026. I designed the system and wrote the part every message goes through.',
       ],
       ['Built with', 'FastAPI, React, Gemini, Supabase pgvector, Vertex AI.'],
     ],
@@ -76,7 +76,7 @@ export const P = [
     shots: [['jury.mp4', 'Reading a sample contract. Sped up']],
     h: 'JuryBee',
     is: 'Contract reader',
-    line: 'Send it a contract. It tells you which clauses are risky and which ones are missing.',
+    line: 'Reads a contract and points out the risky clauses and the missing ones.',
     links: [gh('JuryBee')],
     more: [
       [
@@ -85,7 +85,7 @@ export const P = [
       ],
       [
         'My part',
-        'Team lead, and I wrote the agent code. My first hackathon, and we reached the semi-finals. Only short contracts work so far.',
+        'I led the team and wrote the agent code. It was my first hackathon and we reached the semi-finals. It only handles short contracts for now.',
       ],
       ['Built with', 'Google ADK, Gemini 2.0 Flash, Vertex AI RAG Engine, PyMuPDF. 2025.'],
     ],
@@ -96,11 +96,11 @@ export const P = [
     shots: [
       ['leads-1.webp', 'The part of the workflow that scores a business'],
       ['leads-2.webp', 'The part where a person adds or discards it'],
-      ['leads-3.webp', 'All of it on one slide'],
+      ['leads-3.webp', 'The whole pipeline'],
     ],
     h: 'Lead Pipeline',
     is: 'Client finder',
-    line: 'One Telegram command finds local businesses that need a website and scores each one out of 100.',
+    line: 'A Telegram bot that finds local businesses without a good website and scores them, so you know who to contact first.',
     links: [gh('AI-Powered-Lead-Generation')],
     more: [
       [
@@ -118,24 +118,24 @@ export const P = [
     in: 'soft',
     id: 'narai',
     shots: [
-      ['narai.mp4', 'Drift off and the timer stops. From my launch video'],
+      ['narai.mp4', 'The timer pauses when you get distracted'],
       ['narai-2.webp', 'The dashboard'],
       ['narai-3.webp', 'Tasks, sorted in buckets'],
     ],
     h: 'Narai',
     is: 'Habit and task app',
-    line: 'Habits, tasks and focus time in plain files you own. Free, offline, for Windows and Linux.',
+    line: 'A free app for habits, tasks and focus time. It works offline and saves everything as plain files on your computer.',
     links: [['Download', 'https://github.com/2nieGarcia/narai/releases/latest'], gh('narai')],
     more: [
       [
         'Why it exists',
-        'Other apps kept the features I wanted behind a subscription and my data on their servers. So I made my own.',
+        'The apps I tried put features behind a subscription and kept my data on their servers, so I made my own.',
       ],
       [
         'What it does',
         'Tracks habits, tasks and focus sessions, and pauses the timer when you drift to a distraction. Everything is saved as Markdown in a folder you pick.',
       ],
-      ['Where it is', 'Open beta, version 0.6. The core is Rust, and the Windows installer is about 4 MB.'],
+      ['Where it is', 'Open beta, version 0.6, for Windows and Linux. The core is Rust, and the Windows installer is about 4 MB.'],
     ],
   },
   {
@@ -148,7 +148,7 @@ export const P = [
     ],
     h: 'Bantay-Dagitab',
     is: 'Power bill alarm',
-    line: 'A home power monitor that warns a family before the electricity bill surprises them.',
+    line: 'Warns a family when they’re using more power than expected, before the bill comes.',
     links: [gh('bantay-dagitab')],
     more: [
       [
@@ -167,7 +167,7 @@ export const P = [
     id: 'rev',
     h: 'Reverse engineering',
     is: '24 writeups',
-    line: '24 picoCTF challenges solved and explained, from password checkers to ARM assembly.',
+    line: '24 picoCTF challenges with a writeup for each, from password checkers to ARM assembly. Some I solved with hints, and those are marked.',
     links: [['Read the writeups', 'https://github.com/2nieGarcia/ctf-writeups/blob/main/INDEX.md']],
     more: [
       ['What is in it', 'Twelve easy and twelve medium challenges. Each writeup shows the challenge, the solve and the lessons.'],
@@ -183,7 +183,7 @@ export const P = [
     id: 'trend',
     h: 'Trend Micro CTF',
     is: '32nd of 200 teams',
-    line: 'Played as team JOYBREAD for NU Manila and finished 32nd of 200.',
+    line: 'I played with team JOYBREAD for NU Manila. We finished 32nd out of 200.',
     links: [['Read the writeups', 'https://github.com/2nieGarcia/ctf-writeups']],
     more: [
       ['The event', 'Trend Micro University Capture the Flag.'],

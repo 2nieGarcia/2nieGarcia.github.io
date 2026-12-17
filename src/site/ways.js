@@ -11,7 +11,7 @@ export function ways({ W, H, D, m, low, top, names, tones, setIn, wide }) {
   const s = small(),
     last = names.length - 1,
     full = W - m * 2,
-    h = (H - top - (s ? 112 : low ? 86 : 142)) / names.length,
+    h = (H - top - (s ? 58 : low ? 34 : 64)) / names.length,
     th = h * 0.56,
     pad = s ? 18 : 28,
     r = s ? 10 : 14,

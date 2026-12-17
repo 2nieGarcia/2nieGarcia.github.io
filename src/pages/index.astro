@@ -35,7 +35,7 @@ const projects = P.map((p, n) => {
 });
 ---
 
-<Base class="plain" title="Antonio B. Garcia Jr. | DL/ML engineering" description="Computer science student in Metro Manila working in machine learning. I build models for problems around me: missed diagnoses, unread contracts, clinics nobody can find." themeColor="#0d151e">
+<Base class="plain" title="Antonio B. Garcia Jr. | Machine learning and data engineering" description="3rd year Computer Science student at National University - Manila. Open to machine learning and data engineering internships and jobs." themeColor="#0d151e">
   <script is:inline slot="head">
     // the page is plain text until this says otherwise, and again if the scripts have not started in 12 seconds
     (() => {
@@ -59,9 +59,9 @@ const projects = P.map((p, n) => {
 
   <section class="step open" data-p="0">
     <div class="low">
-      <p class="role">DL/ML engineering</p>
-      <p>{SAY.open}</p>
-      <p class="act"><button class="scripted fill" data-go={END}>Get in touch</button><a href="/resume/">Resume</a><span class="scripted">Scroll to look closer</span></p>
+      <p>{SAY.me}</p>
+      <p class="role">{SAY.open}</p>
+      <p class="act"><button class="scripted fill" data-go={END}>Get in touch</button><a href="/resume/">Resume</a><span class="scripted">Scroll to see my work</span></p>
     </div>
   </section>
   <section class="step way" data-p="1">
@@ -73,7 +73,6 @@ const projects = P.map((p, n) => {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
       </button></li>
     ))}</ul>
-    <p class="low">{SAY.junior}</p>
   </section>
 
   {
@@ -87,7 +86,7 @@ const projects = P.map((p, n) => {
           <section class:list={['step', id]} data-p={3 + k * 2}>
             <h2 class="field">{name}</h2>
             {id === 'soft' ? <>{says}{jobs}{more}</> : <div class="say">{says}{jobs}{more}{id === 'games' && <p class="hint">Tap the letters.</p>}</div>}
-            {id === 'ml' && <><p class="note" aria-live="polite" /><button class="swap" aria-pressed="false">Take the lab tests away</button></>}
+            {id === 'ml' && <><p class="note" aria-live="polite" /><button class="swap" aria-pressed="false">Remove the lab tests</button></>}
           </section>
         </>
       );
@@ -98,7 +97,7 @@ const projects = P.map((p, n) => {
   <button class="next aside scripted off" aria-label="See the projects one by one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
 
   <section class="step end" data-p={END}>
-    <h2 class="sr">Hire me</h2>
+    <h2 class="sr">Contact me</h2>
     <div class="low">
       <p>{SAY.end}</p>
       <p class="act">{LINKS.map(([label, href, icon]) => <a href={href}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg><span>{label}</span></a>)}</p>
@@ -144,13 +143,13 @@ const projects = P.map((p, n) => {
                     )}
                   </div>
                 ))}
-                <div class="slide drawn" data-says="The idea, drawn"><canvas role="img" aria-label={p.picture} /></div>
+                <div class="slide drawn" data-says="Diagram"><canvas role="img" aria-label={p.picture} /></div>
               </div>
             </div>
             <figcaption><span class="says">{p.shots[0][1]}</span><button class="play" hidden>Pause</button></figcaption>
             <div class="pick">
               {p.shots.map(([file, says]) => <button aria-label={says}><img data-src={`/media/${file.replace('mp4', 'webp')}`} alt="" /></button>)}
-              <button aria-label="The idea, drawn"><canvas /></button>
+              <button aria-label="Diagram"><canvas /></button>
             </div>
           </figure>
         ) : (
